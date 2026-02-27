@@ -1,0 +1,64 @@
+#include <iostream>
+#include <cmath>
+#include <random>
+#include <vector>
+
+using namespace std;
+
+// تابع تولید سیگنال سینوسی
+vector<double> generate_sine_wave(int samples, double frequency, double sampling_rate) {
+    vector<double> signal;
+    for (int n = 0; n < samples; n++) {
+        double t = n / sampling_rate;
+        signal.push_back(sin(2 * M_PI * frequency * t));
+    }
+    return signal;
+}
+
+// تابع اضافه کردن نویز گاوسی
+vector<double> add_gaussian_noise(const vector<double>& signal, double noise_power) {
+    vector<double> noisy_signal;
+    random_device rd;
+    mt19937 gen(rd());
+    normal_distribution<double> dist(0.0, sqrt(noise_power));
+    
+    for (double sample : signal) {
+        noisy_signal.push_back(sample + dist(gen));
+    }
+    return noisy_signal;
+}
+
+// تابع محاسبه توان سیگنال
+double calculate_power(const vector<double>& signal) {
+    double power = 0.0;
+    for (double sample : signal) {
+        power += sample * sample;
+    }
+    return power / signal.size();
+}
+
+int main() {
+    // پارامترهای سیگنال
+    int samples = 1000;
+    double frequency = 100.0;
+    double sampling_rate = 1000.0;
+    double noise_power = 0.1;
+    
+    // تولید سیگنال خالص
+    vector<double> clean_signal = generate_sine_wave(samples, frequency, sampling_rate);
+    
+    // اضافه کردن نویز
+    vector<double> noisy_signal = add_gaussian_noise(clean_signal, noise_power);
+    
+    // محاسبه توان
+    double clean_power = calculate_power(clean_signal);
+    double noisy_power = calculate_power(noisy_signal);
+    
+    // نمایش نتایج
+    cout << "=== Signal Power Analysis ===" << endl;
+    cout << "Clean signal power: " << clean_power << endl;
+    cout << "Noisy signal power: " << noisy_power << endl;
+    cout << "SNR (dB): " << 10 * log10(clean_power / noise_power) << endl;
+    
+    return 0;
+}
